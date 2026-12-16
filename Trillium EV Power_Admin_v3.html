@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Trillium EV Power · Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F4F7EE;--card:#fff;--line:#E1E8D3;--tx:#22301A;--mu:#5F6E52;--g:#5E7F1B;--gs:#DDEBB6;--o:#E8732F;--os:#FDE9DB;--ot:#B04A14;--sh:rgba(94,127,27,.10);--hd:linear-gradient(135deg,#7C9C2E,#5C7C1A);color-scheme:light;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:14px/1.45 'Plus Jakarta Sans','Segoe UI',Tahoma,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+.num{font-family:'IBM Plex Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.shell{display:flex;min-height:100%}
+.nav{width:260px;flex:0 0 260px;background:var(--card);border-right:1px solid var(--line);padding:18px 14px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;height:100dvh;overflow-y:auto}
+.logo{background:#fff;border-radius:12px;padding:8px 12px;display:flex;justify-content:center;margin-bottom:20px;border:1px solid var(--line)}
+.logo img{height:74px;max-width:100%;object-fit:contain}
+.nav a{display:flex;gap:12px;align-items:center;min-height:46px;padding:0 12px;border-radius:10px;color:var(--mu);font-weight:600;text-decoration:none;margin-bottom:3px}
+.nav a:hover{background:var(--gs);color:var(--g)}
+.nav a.on{background:var(--gs);color:var(--g)}
+.nav a b{margin-left:auto;background:var(--o);color:#fff;border-radius:99px;font-size:.68rem;padding:1px 7px}
+.nav svg,.ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.foot{margin-top:auto;padding-top:16px;border-top:1px solid var(--line)}
+.sys{display:flex;gap:10px;background:var(--bg);border-radius:12px;padding:12px 14px}
+.sys i{width:8px;height:8px;border-radius:50%;background:var(--g);margin-top:6px;animation:bl 1.6s infinite}
+.sys small{display:block;color:var(--mu);font-size:.72rem}
+@keyframes bl{50%{opacity:.3}}
+main{flex:1;min-width:0;padding:16px clamp(14px,2.6vw,40px) 34px;display:flex;flex-direction:column;gap:16px}
+.hd{display:flex;align-items:center;gap:12px;padding:16px 20px;background:var(--hd);border-radius:14px;color:#fff;box-shadow:0 3px 14px rgba(70,95,20,.22)}
+.hd .ic,.burger,.bell{width:42px;height:42px;border-radius:10px;background:rgba(255,255,255,.2);border:0;color:#fff;display:flex;align-items:center;justify-content:center;flex:none;cursor:pointer;position:relative}
+.burger{display:none}.hd .ic{cursor:default}
+.hd h1{margin:0;font-size:clamp(1.02rem,2vw,1.35rem);letter-spacing:.04em;text-transform:uppercase;line-height:1.15}
+.hd p{margin:0;font-size:.76rem;opacity:.92;font-weight:600}
+.hd .r{margin-left:auto;display:flex;gap:8px;align-items:center}
+.pill{font-size:.74rem;font-weight:700;padding:9px 14px;border-radius:20px;background:rgba(255,255,255,.2);white-space:nowrap;display:flex;gap:6px;align-items:center}
+.pill i{width:8px;height:8px;border-radius:50%;background:#fff;animation:bl 1.6s infinite}
+.bell em{position:absolute;top:-4px;right:-4px;min-width:17px;height:17px;border-radius:99px;background:var(--o);font:700 .62rem/17px inherit;font-style:normal;text-align:center;box-shadow:0 0 0 2px #5F7F1D}
+.card{background:var(--card);border-radius:16px;box-shadow:0 2px 16px var(--sh);padding:18px 20px;min-width:0}
+.card h2{margin:0 0 2px;font-size:.98rem}
+.sub{color:var(--mu);font-size:.78rem;margin:0 0 14px}
+.grid{display:grid;gap:16px}
+.k4{grid-template-columns:repeat(4,1fr)}.two{grid-template-columns:2fr 1fr}
+.kpi .v{font-size:1.9rem;font-weight:600;line-height:1.1;margin:6px 0 2px}
+.kpi .v small{font-size:.9rem;color:var(--mu);font-family:'Plus Jakarta Sans',sans-serif;font-weight:600}
+.kpi .l{color:var(--mu);font-size:.8rem;font-weight:600}
+.kpi.o{border-left:4px solid var(--o)}.kpi.g{border-left:4px solid var(--g)}
+.d{font-size:.76rem;font-weight:700;color:var(--g)}.d.o{color:var(--ot)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.76rem;color:var(--mu);margin-bottom:6px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px;border:1.5px solid var(--line)}
+.legend .c{background:var(--g);border-color:var(--g)}.legend .f{background:var(--os);border-color:var(--o)}
+.chip{font-size:.7rem;font-weight:700;padding:2px 9px;border-radius:20px;white-space:nowrap}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+input,select{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:0 12px;min-height:40px}
+input{flex:1;min-width:180px}
+.btn{background:var(--hd);color:#fff;border:0;border-radius:12px;font-weight:700;min-height:40px;padding:0 18px;cursor:pointer;box-shadow:0 3px 12px rgba(70,95,20,.25)}
+.btn.ghost{background:transparent;color:var(--g);box-shadow:inset 0 0 0 1.5px var(--g)}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.84rem}
+th{text-align:left;color:var(--mu);font-size:.74rem;font-weight:700;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:11px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td.r,th.r{text-align:right}
+tr:last-child td{border-bottom:0}
+.al{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line);align-items:flex-start}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:11px 18px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+.toast.show{opacity:1}
+svg text{fill:var(--mu);font-size:11px;font-family:'IBM Plex Mono',monospace}
+.view{display:none;flex-direction:column;gap:16px}.view.on{display:flex}
+.bd{display:none}
+@media(max-width:1100px){.k4{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}}
+@media(max-width:860px){.nav{position:fixed;z-index:50;left:0;top:0;transform:translateX(-100%);transition:transform .2s;box-shadow:6px 0 30px rgba(0,0,0,.2)}
+.nav.open{transform:none}.burger{display:flex}.bd.open{display:block;position:fixed;inset:0;background:rgba(10,20,5,.4);z-index:40}.pill.clk{display:none}.split,.k3{grid-template-columns:1fr}}
+@media(max-width:520px){.k4,.k3{grid-template-columns:1fr}.hd{padding:12px}.hd p{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.k3{grid-template-columns:repeat(3,1fr)}.split{grid-template-columns:minmax(280px,1fr) 2fr}.w5{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.chip{font-size:.7rem;font-weight:700;padding:2px 9px;border-radius:20px;white-space:nowrap}
+.chip.charging{background:var(--gs);color:var(--g)}.chip.idle{color:var(--mu);box-shadow:inset 0 0 0 1px var(--line)}
+.badge{display:inline-block;margin-left:10px;vertical-align:2px;background:rgba(255,255,255,.22);padding:2px 10px;border-radius:20px;font-size:.7rem;letter-spacing:0;text-transform:none}
+.crumb{font-size:.84rem;color:var(--mu);display:none}.crumb.on{display:block}.crumb a{color:var(--mu);text-decoration:none}.crumb a:hover{color:var(--g)}.crumb b{color:var(--tx)}
+.seg{display:inline-flex;background:var(--bg);border-radius:10px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button,.seg a{border:0;background:none;padding:6px 14px;border-radius:8px;font-weight:600;color:var(--mu);cursor:pointer;text-decoration:none;font-size:.82rem}
+.seg .on{background:var(--gs);color:var(--g)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.tile{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:11px 13px;text-align:left;cursor:pointer;width:100%}
+.tile b{display:block;font-size:.82rem}.tile .n{font-size:1.35rem;font-weight:600;display:block;margin:2px 0}.tile small{color:var(--mu);font-size:.72rem}
+.tile.charging{background:var(--gs);border-color:var(--g)}.tile.free{border-style:dashed;background:transparent}
+.tile:hover{border-color:var(--g)}
+.lvl{font-size:.8rem;font-weight:700;margin:16px 0 8px;color:var(--mu)}.lvl:first-of-type{margin-top:4px}
+.wc{text-decoration:none;color:inherit;display:block;border:1px solid transparent}.wc:hover{border-color:var(--g)}
+.wc h3{margin:0 0 10px;font-size:.98rem}.wc .v{font-size:1.7rem;font-weight:600}.wc .v small{font-size:.8rem;color:var(--mu);font-family:'Plus Jakarta Sans',sans-serif}
+.wc .t{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:.82rem;color:var(--mu)}.wc .t b{color:var(--tx)}
+.ol{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:10px 0;cursor:pointer}
+.ol:first-of-type{border-top:0}.ol i{width:9px;height:9px;border-radius:50%;background:var(--o);flex:none}.ol small{display:block;color:var(--mu)}
+.cf{display:flex;justify-content:space-between;color:var(--mu);font-size:.76rem;margin-top:8px;gap:10px;flex-wrap:wrap}
+.dl div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:.86rem}.dl div:first-child{border-top:0}.dl span{color:var(--mu)}
+tfoot td{font-weight:700;background:var(--bg)}
+label{display:block;font-weight:600;font-size:.8rem;margin:12px 0 4px}
+form input,form select{width:100%}
+.scroll{max-height:520px;overflow:auto}.scroll th{position:sticky;top:0;background:var(--card)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.achip{display:inline-flex;align-items:center;gap:6px;background:var(--gs);color:var(--g);border:1px solid var(--g);border-radius:99px;padding:3px 10px;font-size:.76rem;font-weight:700}
+.achip button{background:none;border:0;color:inherit;cursor:pointer;padding:0 2px;font-size:.95rem;line-height:1}
+.btn.sm{min-height:32px;padding:0 12px;font-size:.78rem;box-shadow:none}
+.hl{color:var(--ot)}
+.ug{grid-template-columns:2fr 1fr;align-items:start}@media(max-width:1100px){.ug{grid-template-columns:1fr}}
+.mx{border-collapse:separate;border-spacing:2px;min-width:780px;width:100%}
+.mx th{font-weight:600;color:var(--mu);font-size:.68rem;padding:2px 0;text-align:center}.mx th.rowh{text-align:left;padding-right:8px;font-size:.78rem;width:44px}
+.mx td{height:30px;text-align:center;border-radius:5px;box-shadow:inset 0 0 0 1px var(--line);font:500 .66rem 'IBM Plex Mono',monospace;padding:0;color:var(--mu)}
+.mxl{display:flex;align-items:center;gap:8px;font-size:.74rem;color:var(--mu);margin-top:10px}.scale{display:inline-block;width:200px;height:10px;border-radius:5px;background:linear-gradient(90deg,#fff,rgb(200,16,46));box-shadow:inset 0 0 0 1px var(--line)}
+.site{display:block;width:100%;min-width:900px;height:auto}
+.site text{fill:var(--tx);font-family:'Plus Jakarta Sans','Segoe UI',sans-serif}
+.site .b{fill:var(--gs);stroke:var(--card);stroke-width:2;transition:stroke .15s}
+.site a{cursor:pointer;outline:none}.site a:hover .b,.site a:focus-visible .b{stroke:var(--g);stroke-width:6}
+.site .t1{font-size:24px;font-weight:800}.site .t2{font-size:19px;font-weight:600;font-family:'Plus Jakarta Sans','Segoe UI',sans-serif}.site .t3{font-size:46px}
+.site .cd{fill:var(--card);stroke:var(--line);stroke-width:2;transition:stroke .15s}.site a:hover .cd,.site a:focus-visible .cd{stroke:var(--g)}
+.site .ln{stroke:var(--mu);stroke-width:2;stroke-opacity:.55}.site .dt{fill:var(--g)}.site a:hover .ln,.site a:focus-visible .ln{stroke:var(--g);stroke-opacity:1}
+.site .b{stroke-width:3}.site a:hover .b,.site a:focus-visible .b{stroke-width:8}
+.site .n{font-family:'IBM Plex Mono',monospace;font-weight:600}.site .m{fill:var(--mu)}.site .o{fill:var(--ot)}
+</style><script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script></head><body>
+<div class="shell">
+<aside class="nav" id="nav" aria-label="Main navigation">
+ <div class="logo"><img src="data:image/jpeg;base64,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+V8V6p+zXoUmrfE62uNu6306GS4Zj/eI2qP/AB4/lXlp+fpxX1x+zx4FPg3wadWvY1jvtTIncOMNDDjKKff+I/X2r8xyTDSxGLU+kdWc8I3kjA/ap15RpGk6OGIeeY3MgB6BOF/Mt+lZf7O/wqN1dr4q1SEiGJv9BhcYJb/nof5D860IPBk/xv8AiFceIL1JE8J2h8m1Rsr9qCnqPRSec969M+IHjnS/hZ4TNzIih1xFaWURALt2UDso9fSvr1QVXFyx+I0jHRfI+7rZksFlscBh370tZP16HTwava3Goz6dFKHuoYllkjB+4GJC5+u08e2e9aVeSfs9W99f+HtU8TarKZr/AFy8acydhEg2oB7DDYHoa9cr6nDVXWpKb6nxotFFFdQwooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiikAUUmKMe9MBaKKKACiiigAopKRnCdaVwK93dRWlvLPNKI4UQu0jHAUDvXw98WfHknj/wAZ3mpAk2MY8iyQngRqcg49WOT+IHavVf2h/i1JqEz+EdCkeXefLvXgBYux6QLj8z+VVvhJ+zhPcSQ6r4rj8q3+9FpQ4LA95SOg/wBkfjXwuaTq5nVWFw691bvoZT973UZPwI+DD+KLyPXdZtwuhxEm3t5R/wAfbDuc/wAA/U19N6vo51qz+xvM0Ns4PnLGxDOp6rnsPcda0be3is7VIoo0iijUKiIoCqB0AA6CvPvif8ZtG+Htq8O9b7WSn7myibnH95yPuL79fSvaw+Hw2VYdqb9S4pQRs+LvF+i/DTw6bi82Qww4it7WFQrOeyIo/wD1V8heIPEeufGHxrB5w/f3cy29pbKeIEJwAPw5NZvjHxnq3jvWG1DVbnzrgKUiRSdkQPVVHYe4r2j9l/4ceZLJ4rvojhAbexDDGT0eT+gP+9Xy1TFVM5xUcPS0pr8jGcvaOyPoLw7odv4c0Ox020GLe0gWFBjqFGM/U9a1O2aUAClr9GhBQiorobhRRRWgwooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAopoFZeu+I9P8M2El7qd3HZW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" alt="Trillium"></div>
+ <nav id="links"></nav>
+ <div class="foot"><div class="sys"><i></i><div><b id="sysv"></b><small>Sample data · 16 Dec, 14:30</small></div></div></div>
+</aside>
+<button class="bd" id="bd" aria-label="Close navigation"></button>
+<main>
+ <header class="hd">
+  <button class="burger" id="burger" aria-label="Open navigation"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+  <span class="ic" id="hic"></span><div><h1 id="ht"></h1><p id="hs"></p></div>
+  <div class="r"><span class="pill num"><i></i>16 Dec · 14:30</span></div>
+ </header>
+ <div class="crumb" id="crumb"></div>
+
+ <section class="view" id="v-overview">
+  <div class="grid k4" id="kpis"></div>
+  <div><h2 style="margin:4px 0 12px;font-size:1.1rem">Wings</h2><div class="card"><p class="sub" style="margin:0 0 6px">Select a wing to open its detail page.</p><div class="tw"><div id="wcards"></div></div></div></div>
+  <div class="grid">
+   <div class="card"><h2>Today’s load</h2><p class="sub">Combined draw of all parking slots, by hour</p><div id="chart"></div></div>
+  </div>
+ </section>
+
+ <section class="view" id="v-wing">
+  <div class="seg" id="wtabs" style="align-self:flex-start"></div>
+  <div class="grid k3" id="wk"></div>
+  <div class="card"><div class="row"><div><h2>Site map</h2><p class="sub" id="wms" style="margin:0"></p></div>
+   <div class="legend" style="margin:0"><span><i class="c"></i>Charging</span><span><i></i>Idle</span><span><i class="f"></i>No meter</span></div></div><div id="wmap"></div></div>
+  <div class="card"><div class="row"><h2 style="margin:0">Usage over time</h2><div class="seg" data-for="w"><button data-m="d" class="on">Daily</button><button data-m="w">Weekly</button><button data-m="m">Monthly</button></div></div><div id="wchart"></div></div>
+ </section>
+
+ <section class="view" id="v-unit">
+  <div class="row" style="margin:0"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><label for="usel" style="margin:0">Parking slot</label><select id="usel"></select></div><button class="btn" id="uexp">Copy report</button></div>
+  <div class="grid k3" id="uk"></div>
+  <div class="card"><div class="row"><h2 style="margin:0">Usage over time</h2><div class="seg" data-for="u"><button data-m="d" class="on">Daily</button><button data-m="w">Weekly</button><button data-m="m">Monthly</button></div></div><div id="uchart"></div></div>
+  <div class="grid ug">
+   <div class="card"><h2>Usage breakdown</h2><p class="sub">Meter readings for December 2026</p><div class="tw"><table><thead><tr><th>Period<th class="r">Start reading (kWh)<th class="r">End reading (kWh)<th class="r">Usage (kWh)</tr></thead><tbody id="ubd"></tbody></table></div></div>
+   <div class="card"><h2>Parking slot details</h2><p class="sub">Assignment and resident</p><div class="dl" id="udet"></div></div>
+  </div>
+ </section>
+
+ <section class="view" id="v-reports">
+  <div class="card"><div class="tools" style="margin:0;align-items:center">
+   <div class="seg" id="rt" aria-label="Report type"><button data-t="s" class="on">Summary</button><button data-t="u">Parking slot</button><button data-t="t">Usage sessions</button><button data-t="a">Hourly usage</button></div>
+   <div class="seg" id="rg" aria-label="Group by"><button data-g="m" class="on">Month</button><button data-g="w">Week</button><button data-g="d">Day</button></div>
+   <select id="ru" aria-label="Parking slot"></select><select id="rs" aria-label="Wing"></select><select id="rp" aria-label="Period"></select><select id="rr" aria-label="Matrix range" hidden></select>
+   <div style="margin-left:auto;display:flex;gap:10px;flex-wrap:wrap"><button class="btn ghost" id="rexp">Copy as CSV</button><button class="btn" id="rxl">Export to Excel</button></div></div>
+   <p class="sub" id="rd" style="margin:10px 0 0"></p></div>
+  <div class="grid k4" id="rk"></div>
+  <div class="card" id="rc" hidden></div>
+  <div id="rm" class="grid" style="gap:16px"></div>
+  <div class="card" id="rtb"><div class="tw"><table><thead id="rh"></thead><tbody id="rb"></tbody><tfoot id="rf"></tfoot></table></div></div>
+ </section>
+
+ <section class="view" id="v-residents">
+  <div class="grid k4" id="urk"></div>
+  <div class="grid split" style="align-items:start">
+   <div class="card"><h2 id="urft">Add a resident account</h2><p class="sub">Accounts let residents see their own energy usage.</p>
+    <form id="urf" autocomplete="off"><label for="urn">Full name</label><input id="urn" placeholder="e.g. Nimal Perera">
+     <label for="ure">Email</label><input id="ure" type="email" placeholder="name@example.com">
+     <label for="urw">Wing</label><select id="urw"></select><label for="ura">Apartment without an account</label>
+     <div style="display:flex;gap:8px;align-items:center"><select id="ura" style="flex:1"></select><button class="btn ghost sm" id="uradd" type="button">Add</button></div>
+     <div class="chips" id="urapts"></div>
+     <div style="display:flex;gap:10px;margin-top:18px"><button class="btn" id="urb" type="submit">Add account</button><button class="btn ghost" id="urc" type="button" hidden>Cancel</button></div></form></div>
+   <div class="card"><div class="tools"><input id="urq" type="search" placeholder="Search name, email or apartment" aria-label="Search accounts"><select id="urw2" aria-label="Wing"><option value="">All wings</option></select>
+    <div class="seg" id="urs"><button data-s="" class="on">All</button><button data-s="on">Active</button><button data-s="off">Disabled</button></div></div>
+    <div class="tw scroll"><table><thead><tr><th>Resident<th>Apartments<th>Parking slots<th>Status<th></tr></thead><tbody id="urt"></tbody></table></div><p class="sub" id="urcnt" style="margin:10px 0 0"></p></div>
+  </div>
+ </section>
+
+ <section class="view" id="v-assign">
+  <div class="grid k4" id="akp"></div>
+  <div class="grid">
+   <div class="card"><h2 id="aft">Reassign a metered parking slot</h2><p class="sub">Only metered parking slots are listed here. Every parking slot always belongs to an apartment; reassigning moves it from its current apartment to another.</p>
+    <form id="af" autocomplete="off" style="display:flex;gap:14px;align-items:end;flex-wrap:wrap"><div style="flex:1;min-width:220px"><label for="as" style="margin-top:0">Metered parking slot</label><select id="as"></select></div><div style="flex:1;min-width:220px"><label for="ax" style="margin-top:0">Apartment</label><select id="ax"></select></div>
+     <button class="btn" id="ab" type="submit">Assign parking slot</button></form></div>
+   <div class="card"><div class="tools"><input id="aq" type="search" placeholder="Search metered slot, apartment or resident" aria-label="Search metered parking slots"><div class="seg" id="af2"></div></div>
+    <div class="tw scroll"><table><thead><tr><th>Parking slot<th>Apartment<th>Resident<th>Status<th></tr></thead><tbody id="at"></tbody></table></div><p class="sub" id="ac2" style="margin:10px 0 0"></p></div>
+  </div>
+ </section>
+  <section class="view" id="v-settings">
+   <div class="grid k3" id="skp"></div>
+   <div class="grid split" style="align-items:start">
+    <div class="card"><h2>Set fixed tariff rate</h2><p class="sub">Changes are saved to tariff history so bills for past and current periods use the rate active at that time.</p>
+     <form id="tf" autocomplete="off"><label for="tr">Tariff rate (LKR/kWh)</label><input id="tr" type="number" step="0.01" min="0.01" placeholder="e.g. 65.00">
+      <label for="td">Effective from</label><input id="td" type="date" value="2026-12-16">
+      <label for="tn">Note (optional)</label><input id="tn" placeholder="e.g. Tariff revision">
+      <div style="display:flex;gap:10px;margin-top:18px"><button class="btn" type="submit">Save tariff rate</button></div></form></div>
+    <div class="card"><h2>Tariff history</h2><p class="sub">All recorded tariff rates ordered by effective date.</p>
+     <div class="tw scroll"><table><thead><tr><th>Effective from<th>Rate (LKR/kWh)<th>Note<th>Status<th></tr></thead><tbody id="tt"></tbody></table></div></div>
+   </div>
+  </section>
+</main></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+(function(){
+var $=function(s){return document.querySelector(s)},D=16,MON=['Jul','Aug','Sep','Oct','Nov','Dec'],W=['G6','G8','SE','SW','PW'],WN={G6:'Golf 6',G8:'Golf 8',SE:'Sunset East',SW:'Sunset West',PW:'Park Wing'};function wn(w){return WN[w]}
+function rnd(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+var R=rnd(11),FN=['Nimal','Shanika','Kasun','Dilani','Ruwan','Priya','Aruna','Tharindu','Nadeesha','Sameera','Anjali','Chaminda','Ishara','Rajiv','Malini','Dinesh','Sanduni','Harsha','Kavindi','Lakshan'],
+LN=['Perera','Fernando','Silva','Jayasuriya','Wickramasinghe','De Mel','Gunawardena','Senanayake','Amarasinghe','Karunaratne','Pathirana','Dissanayake'];
+function pad(n){return(n<10?'0':'')+n}function r1(x){return Math.round(x*10)/10}function r2(x){return Math.round(x*100)/100}
+function f(n,d){return n.toLocaleString('en-US',{minimumFractionDigits:d||0,maximumFractionDigits:d||0})}
+function disp(id){var k=KB[id];return k?k.label:id}
+function sum(a){return a.reduce(function(x,y){return x+y},0)}
+var U=[],B={};
+var MC={G6:15,G8:18,SE:23,SW:21,PW:17},FP={G6:'6-',G8:'8-',SE:'1-',SW:'',PW:'2-'},K=[],KB={},AC=[],AB={},ACA={},APT={};
+function shuf(a){for(var i=a.length-1,j,t;i>0;i--){j=Math.floor(R()*(i+1));t=a[i];a[i]=a[j];a[j]=t}return a}
+function sync(u){var s=KB[u.id],a=s.apt?ACA[s.w+'|'+s.apt]:null;u.res=a?a.name:null;u.flat=s.apt}
+W.forEach(function(w){var ap=[],i,pa,sl=[];for(i=1;i<=60;i++)ap.push(FP[w]+(1+Math.floor((i-1)/6))+'/'+(1+(i-1)%6));APT[w]=ap;
+ ap.forEach(function(a){if(R()<.12)return;var nm=FN[Math.floor(R()*20)]+' '+LN[Math.floor(R()*12)],ac={id:'A'+(AC.length+1),name:nm,email:nm.toLowerCase().replace(/ /g,'.')+'@example.com',apts:[{w:w,apt:a}],on:R()>.05};AC.push(ac);AB[ac.id]=ac;ACA[w+'|'+a]=ac});
+ pa=shuf(ap.slice());
+ for(i=1;i<=60;i++){var sk={id:w+'-'+pad(i),w:w,n:i,label:ap[i-1],apt:ap[i-1],pu:0};K.push(sk);KB[sk.id]=sk;sl.push(sk)}
+ shuf(sl.slice()).slice(0,3).forEach(function(x){x.apt=pa[Math.floor(R()*pa.length)]});
+ shuf(sl.slice()).slice(0,MC[w]).forEach(function(x){x.pu=1})});
+for(var mi=0;mi<8&&AC.length>10;mi++){var dst=AC[Math.floor(R()*AC.length)],src=AC.pop();if(src==dst){AC.push(src);continue}src.apts.forEach(function(x){dst.apts.push(x);ACA[x.w+'|'+x.apt]=dst});delete AB[src.id]}
+K.filter(function(x){return x.pu}).forEach(function(x){
+ var as=!!x.apt,r=R(),st=!as?'idle':r<.36?'charging':'idle',d=[],h=[];
+ for(var i=0;i<D;i++)d.push(as&&R()>.22?r1(2+R()*10):0);
+ d[D-1]=st=='charging'?r1(1+R()*7):st=='idle'&&as&&R()<.3?r1(R()*5):0;
+ for(i=0;i<5;i++)h.push(as?r1(70+R()*190):0);
+ var u={id:x.id,w:x.w,slot:x.n,st:st,kw:st=='charging'?(R()<.5?3.3:7.2):0,daily:d,hist:h,r0:Math.round(900+R()*900)};
+ u.mo=r1(sum(d));u.day=d[D-1];sync(u);U.push(u);B[u.id]=u});
+function wu(w){return U.filter(function(u){return u.w==w})}
+function series(L,mode){var d=[],i,h=[];for(i=0;i<D;i++)d.push(r1(sum(L.map(function(u){return u.daily[i]}))));
+ for(i=0;i<5;i++)h.push(r1(sum(L.map(function(u){return u.hist[i]}))));
+ if(mode=='w')return{labels:['1–7','8–14','15–16'],vals:[r1(sum(d.slice(0,7))),r1(sum(d.slice(7,14))),r1(sum(d.slice(14)))],cur:2,u:'kWh',t:'Weekly',sfx:' Dec'};
+ if(mode=='m')return{labels:MON,vals:h.concat(r1(sum(d))),cur:5,u:'kWh',t:'Monthly',sfx:''};
+ return{labels:d.map(function(_,i){return pad(i+1)}),vals:d,cur:D-1,u:'kWh',t:'Daily',sfx:' Dec'}}
+function nice(m){var p=Math.pow(10,Math.floor(Math.log10(m||1))),n=m/p;return(n<=1?1:n<=2?2:n<=5?5:10)*p}
+function chart(s){var mx0=Math.max.apply(null,s.vals.filter(function(v){return v!=null}))*1.1,mx=s.int?Math.max(2,Math.ceil(mx0/2)*2):nice(mx0),w=640,H=210,bw=w/s.vals.length,hi=0,o='<svg viewBox="0 -10 '+w+' '+(H+34)+'" width="100%" role="img" aria-label="'+s.t+' usage in '+s.u+'">';
+ s.vals.forEach(function(v,i){if(v!=null&&v>s.vals[hi])hi=i});
+ [0,.5,1].forEach(function(g){var y=H-g*H;o+='<line x1="34" x2="'+w+'" y1="'+y+'" y2="'+y+'" stroke="var(--line)"/><text x="0" y="'+(y+4)+'">'+f(g*mx,(g*mx)%1?1:0)+'</text>'});
+ var x0=38,bw2=(w-x0)/s.vals.length,every=s.vals.length>16?3:1;
+ s.vals.forEach(function(v,i){if(v==null)return;var bh=v/mx*H,pk=s.peak&&i==hi;
+  o+='<rect x="'+(x0+i*bw2+bw2*.18)+'" y="'+(H-bh)+'" width="'+bw2*.64+'" height="'+Math.max(bh,0)+'" rx="3" fill="'+(pk?'var(--o)':'var(--g)')+'" fill-opacity="'+(pk?1:.75)+'"'+(s.cur==i?' stroke="var(--tx)" stroke-width="2"':'')+'><title>'+s.labels[i]+(s.sfx||'')+' · '+f(v,s.int?0:1)+' '+s.u+'</title></rect>';
+  if(i%every==0)o+='<text x="'+(x0+i*bw2+bw2/2)+'" y="'+(H+17)+'" text-anchor="middle"'+(s.cur==i?' style="fill:var(--tx);font-weight:600"':'')+'>'+s.labels[i]+'</text>'});
+ return o+'</svg><div class="cf"><span class="'+(s.peak?'hl':'')+'">Highest usage: '+f(s.vals[hi],s.int?0:1)+' '+s.u+' · '+s.labels[hi]+(s.sfx||'')+'</span><span>'+(s.note||'Today is a partial day')+'</span></div>'}
+function kpi(l,v,u,d,c){return '<div class="card kpi '+(c||'g')+'"><div class="l">'+l+'</div><div class="v num">'+v+'<small> '+u+'</small></div><div class="d '+(c=='o'?'o':'')+'">'+d+'</div></div>'}
+var mode={w:'d',u:'d'},lastW='G6',lastU=U.filter(function(u){return u.st=='charging'})[0].id,edit=null,AF='',AQ='',RG='m',RT='s';
+var P={overview:['Overview','Live charging activity across all wings','M3 10 12 3l9 7M5 9v12h5v-7h4v7h5V9'],
+ wing:['','Quick wing overview · 10 floors · 60 apartments · 60 parking slots','M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z'],
+ unit:['','Energy usage report · Trillium Residencies','M13 2 4 14h7l-1 8 9-12h-7Z'],
+ reports:['Reporting','Summary, parking slot and usage session reports','M3 3v18h18M7 16v-4M12 16V7M17 16v-7'],
+ residents:['Residents','Resident accounts for every apartment','M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8'],
+ assign:['Assign parking slots','Assign parking slots to apartments','M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM19 8v6M22 11h-6'],
+ settings:['Settings','Fixed electricity tariff rate and change history','M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z']};
+var NAV=[['overview','Overview',function(){return'#overview'}],['wing','Wings',function(){return'#wing/'+lastW}],['unit','Parking slots',function(){return'#unit/'+lastU}],['reports','Reporting',function(){return'#reports'}],['residents','Residents',function(){return'#residents'}],['assign','Assign parking slots',function(){return'#assign'}],['settings','Settings',function(){return'#settings'}]];
+function ico(p){return'<svg viewBox="0 0 24 24"><path d="'+p+'"/></svg>'}
+function toast(m){var t=$('#toast');t.textContent=m;t.className='toast show';clearTimeout(toast.h);toast.h=setTimeout(function(){t.className='toast'},2600)}
+function copy(t,m){try{navigator.clipboard.writeText(t).then(function(){toast(m)},function(){toast('Copy is blocked in this view')})}catch(e){toast('Copy is blocked in this view')}}
+var SL={charging:'Charging',idle:'Idle'};
+function overview(){var ch=U.filter(function(u){return u.st=='charging'});
+ $('#kpis').innerHTML=kpi('Parking slots charging',ch.length,'of '+U.length,f(sum(ch.map(function(u){return u.kw})),1)+' kW being drawn')+kpi('Parking slots idle',U.length-ch.length,'of '+U.length,'Ready for charging')+kpi('Used today',f(sum(U.map(function(u){return u.day}))),'kWh','Up to 14:30')+kpi('Used this month',f(sum(U.map(function(u){return u.mo}))),'kWh','1–16 December');
+ var v=[],b=[18,20,16,12,8,6,5,6,5,4,4,5,6,8,9];for(var i=0;i<24;i++)v.push(i<=14?r1(b[i]*1+ (i<6?0:0)):null);
+ var tl=v.map(function(x,i){return x==null?null:r1(x*(.9+((i*37)%10)/50)*1.6)});
+ $('#chart').innerHTML=chart({labels:tl.map(function(_,i){return pad(i)}),vals:tl,cur:-1,u:'kW',t:'Hourly load',peak:1,sfx:':00',note:'Up to 14:30'});
+ var PL={SW:'25,414 245,414 245,540 277,571 401,571 401,791 103,791 25,713',SE:'406,571 530,571 563,540 563,414 782,414 782,713 705,791 406,791',PW:'914,33 1212,33 1212,253 1087,253 1056,285 1056,409 836,409 836,111',G8:'1286,33 1585,33 1662,111 1662,409 1443,409 1443,285 1411,253 1286,253',G6:'1443,415 1662,415 1662,713 1585,791 1286,791 1286,571 1411,571 1443,540'},
+ SX=.5,OX=312,OY=190,CW=270,CH=120,YM=165,
+ T=[['SW',OX+135*SX,OY+414*SX],['SE',OX+672*SX,OY+414*SX],['PW',OX+1063*SX,OY+33*SX],['G8',null,OY+33*SX],['G6',OX+1662*SX,OY+603*SX]];
+ $('#wcards').innerHTML='<svg class="site" viewBox="0 0 1470 650" role="group" aria-label="Site plan of the five wings">'+
+  '<text x="'+(OX+202)+'" y="'+(OY+430)+'" text-anchor="middle" class="t2 m">Sunset tower</text><text x="'+(OX+737)+'" y="'+(OY+430)+'" text-anchor="middle" class="t2 m">Golf tower</text>'+
+  T.map(function(t,i){var w=t[0],l=wu(w),ch=l.filter(function(u){return u.st=='charging'}).length,mo=f(sum(l.map(function(u){return u.mo}))),x=20+i*290,y=10,cx=x+CW/2,tx=t[1]==null?cx:t[1],ty=t[2],
+   d=w=='G6'?'M'+cx+','+(y+CH)+'V'+ty+'H'+tx:tx==cx?'M'+cx+','+(y+CH)+'V'+ty:'M'+cx+','+(y+CH)+'V'+YM+'H'+tx+'V'+ty;
+   return'<a href="#wing/'+w+'" aria-label="'+wn(w)+': '+ch+' of '+l.length+' charging, '+mo+' kWh this month"><g transform="translate('+OX+','+OY+') scale('+SX+')"><polygon class="b" points="'+PL[w]+'"/></g>'+
+   '<path class="ln" fill="none" d="'+d+'"/><circle class="dt" cx="'+tx+'" cy="'+ty+'" r="6"/>'+
+   '<rect class="cd" x="'+x+'" y="'+y+'" width="'+CW+'" height="'+CH+'" rx="14"/>'+
+   '<text x="'+(x+18)+'" y="'+(y+36)+'" class="t1">'+wn(w)+'</text>'+
+   '<text x="'+(x+18)+'" y="'+(y+84)+'" class="n t3">'+ch+'<tspan class="t2 m" dx="8">of '+l.length+' charging</tspan></text>'+
+   '<text x="'+(x+18)+'" y="'+(y+108)+'" class="t2 m"><tspan class="n">'+mo+'</tspan> kWh this month</text></a>'}).join('')+'</svg>'
+}
+function wing(w){var l=wu(w),c=l.filter(function(u){return u.st=='charging'}).length;
+ $('#wtabs').innerHTML=W.map(function(x){return'<a href="#wing/'+x+'" class="'+(x==w?'on':'')+'">'+wn(x)+'</a>'}).join('');
+ $('#wk').innerHTML=kpi('Parking slots charging',c,'slots',wn(w)+' · live overview')+kpi('Usage today',f(sum(l.map(function(u){return u.day}))),'kWh','16 December')+kpi('Usage this month',f(sum(l.map(function(u){return u.mo}))),'kWh','1–16 December');
+ var tile=function(x){var u=B[x.id];return u?'<button class="tile '+u.st+'" data-u="'+x.id+'"><b>'+x.label+'</b><span class="num n">'+f(u.mo)+' kWh</span><small>Apt '+x.apt+'</small></button>':'<div class="tile free" style="cursor:default"><b>'+x.label+'</b><span class="num n" style="color:var(--mu);font-size:1rem">No meter</span><small>Apt '+x.apt+'</small></div>'},wk=K.filter(function(x){return x.w==w});
+ $('#wmap').innerHTML='<div class="lvl">Level 1</div><div class="tiles">'+wk.filter(function(x){return x.n<=30}).map(tile).join('')+'</div><div class="lvl">Level 2</div><div class="tiles">'+wk.filter(function(x){return x.n>30}).map(tile).join('')+'</div>';$('#wms').textContent=l.length+' of 60 parking slots metered. Select a metered slot to open it.';
+ $('#wchart').innerHTML=chart(series(l,mode.w))}
+function unit(id){var u=B[id],L=[u];$('#usel').innerHTML=W.map(function(w){return'<optgroup label="'+wn(w)+'">'+wu(w).map(function(x){return'<option value="'+x.id+'"'+(x.id==id?' selected':'')+'>'+disp(x.id)+'</option>'}).join('')+'</optgroup>'}).join('');
+ $('#uk').innerHTML=kpi('Usage this month',f(u.mo,1),'kWh','1–16 December 2026')+kpi('Usage today',f(u.day,1),'kWh','16 Dec · updated at 14:30')+kpi('Daily average',f(u.mo/D,1),'kWh','Across 16 days this month');
+ $('#uchart').innerHTML=chart(series(L,mode.u));
+ var base=u.r0+sum(u.hist),rd=function(d){return base+sum(u.daily.slice(0,d))},rows=[['1–7 December',0,7],['8–14 December',7,14],['15 December',14,15],['16 December · today',15,16]];
+ $('#ubd').innerHTML=rows.map(function(r){return'<tr><td>'+r[0]+'<td class="r num">'+f(rd(r[1]),1)+'<td class="r num">'+f(rd(r[2]),1)+'<td class="r num"><b>'+f(rd(r[2])-rd(r[1]),1)+'</b></tr>'}).join('')+'<tr><td colspan="3"><b>Total this month</b><td class="r num"><b>'+f(u.mo,1)+' kWh</b></tr>';
+ $('#udet').innerHTML=[['Parking slot',disp(id)],['Status',SL[u.st]],['Wing',wn(u.w)],['Apartment',u.flat],['Resident',u.res||'No resident account'],['Latest reading',f(rd(D),1)+' kWh'],['Last updated','16 Dec, 14:30']].map(function(r){return'<div><span>'+r[0]+'</span><b>'+r[1]+'</b></div>'}).join('')}
+var TARIFF=[{id:'T1',from:'2026-07-01',rate:45,note:'Initial fixed tariff'},{id:'T2',from:'2026-10-01',rate:55,note:'Q4 tariff adjustment'},{id:'T3',from:'2026-12-08',rate:65,note:'December peak tariff'}];
+function sortT(){TARIFF.sort(function(a,b){return a.from<b.from?-1:a.from>b.from?1:0})}
+function rateOn(ds){var r=TARIFF[0].rate;TARIFF.forEach(function(t){if(t.from<=ds)r=t.rate});return r}
+function decDate(i){return'2026-12-'+pad(i+1)}
+function mDays(m){return[31,31,30,31,30,16][m]}
+function billInfo(u,g,v){var rates=[],amt=0,i;
+ if(g=='m'&&v<5){var yr=2026,mo=7+v,md=mDays(v),kwh=u.hist[v],rset={};
+  for(i=1;i<=md;i++){var r=rateOn(yr+'-'+pad(mo)+'-'+pad(i));rset[r]=1;amt+=kwh/md*r}
+  rates=Object.keys(rset).map(Number).sort(function(a,b){return a-b})}
+ else{var a=g=='m'?[0,D]:span(g,v),rset2={};
+  for(i=a[0];i<a[1];i++){var r2v=rateOn(decDate(i));rset2[r2v]=1;amt+=u.daily[i]*r2v}
+  rates=Object.keys(rset2).map(Number).sort(function(a,b){return a-b})}
+ var rl=rates.length==1?f(rates[0],2):f(rates[0],2)+'–'+f(rates[rates.length-1],2);
+ return{amt:r2(amt),rate:rates.length==1?rates[0]:rl}}
+var WK=[[0,7],[7,14],[14,16]],NUM={a:[0,0,1,2],s:[0,0,0,1,1,1,2,2],u:[0,1,1,1,2,2],t:[0,0,0,0,1,1,2,2]},RD={a:'Parking slots charging in each hour of a chosen day, plus weekday-by-hour matrices of slots charging and energy used. Darker red means more.',s:'Energy used and billed amount by every parking slot in the selected period, using the tariff active on each day.',u:'One parking slot across time, grouped by month, week or day, with applicable tariff and bill amount.',t:'Each charging period, from the moment charging switched on to when it switched off, billed at the tariff active on that date.'};
+function base(u){return u.r0+sum(u.hist)}
+function span(g,v){return g=='w'?WK[v]:[v,v+1]}
+function rng(u,g,v){if(g=='m')return{s:u.r0+sum(u.hist.slice(0,v)),us:v==5?u.mo:u.hist[v]};var a=span(g,v);return{s:base(u)+sum(u.daily.slice(0,a[0])),us:sum(u.daily.slice(a[0],a[1]))}}
+function plabels(g){if(g=='m')return MON.map(function(x){return x+' 2026'});if(g=='w')return['1–7 Dec','8–14 Dec','15–16 Dec (today)'];var l=[];for(var i=1;i<=D;i++)l.push(pad(i)+' Dec'+(i==D?' (today)':''));return l}
+function hm(t){t=t%24;return pad(Math.floor(t))+':'+pad(Math.floor((t%1)*60))}
+function dtx(h){var m=Math.round(h*60);return Math.floor(m/60)+'h '+pad(m%60)+'m'}
+function sess(u){if(u._s)return u._s;var r=rnd(u.id.split('').reduce(function(a,c){return a*31+c.charCodeAt(0)|0},7)),rate=u.kw||(r()<.5?3.3:7.2),o=[];
+ u.daily.forEach(function(k,i){if(!k)return;var today=i==D-1,two=!today&&k>6&&r()<.5;
+  (two?[k*.4,k*.6]:[k]).forEach(function(e,j){var av=r1(rate*(.72+r()*.24)),dur=e/av,st;
+   if(today){if(u.st=='charging'){st=9+Math.floor(r()*4);dur=14.5-st;o.push({d:i+1,st:st,dur:dur,e:e,av:r1(e/dur),on:1});return}st=Math.max(.5,14.4-dur-r()*2)}
+   else st=two?(j?18+r()*3:5.5+r()*2):(r()<.6?17+r()*5:5+r()*3);
+   o.push({d:i+1,st:st,dur:dur,e:e,av:av})})});
+ return u._s=o}
+var DN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],HRS=[];for(var hh=0;hh<24;hh++)HRS.push(pad(hh));
+function hourly(l,key){hourly.c=hourly.c||{};if(hourly.c[key])return hourly.c[key];var n=[],k=[],d;for(d=0;d<=D;d++){n.push(new Array(24).fill(0));k.push(new Array(24).fill(0))}
+ l.forEach(function(u){var seen={};sess(u).forEach(function(x){var a=x.st,b=x.st+x.dur;for(var t=Math.floor(a);t<b;t++){var ov=Math.min(b,t+1)-Math.max(a,t);if(ov<=0)continue;var dd=x.d+Math.floor(t/24),h=t%24;if(dd>D)continue;k[dd][h]+=x.e*ov/x.dur;var q=dd+'_'+h;if(!seen[q]){seen[q]=1;n[dd][h]++}}})});
+ return hourly.c[key]={n:n,k:k}}
+function matrix(A,r,r2){var m=[],c=[],w,d,h;for(w=0;w<7;w++){m.push(new Array(24).fill(0));c.push(new Array(24).fill(0))}
+ for(d=r[0];d<=r[1];d++){w=d%7;for(h=0;h<24;h++){if(d==D&&h>14)continue;m[w][h]+=A[d][h];c[w][h]++}}
+ return m.map(function(row,w){return row.map(function(v,h){return c[w][h]?(r2?Math.round(v/c[w][h]):v/c[w][h]):null})})}
+function mcard(t,sb,M,u,ig){var mx=0;M.forEach(function(r){r.forEach(function(v){if(v!=null&&v>mx)mx=v})});
+ return'<div class="card"><h2>'+t+'</h2><p class="sub">'+sb+'</p><div class="tw"><table class="mx"><thead><tr><th></th>'+HRS.map(function(h){return'<th>'+h+'</th>'}).join('')+'</tr></thead><tbody>'+
+ M.map(function(r,w){return'<tr><th class="rowh" scope="row">'+DN[w]+'</th>'+r.map(function(v,h){if(v==null)return'<td title="No data for this hour">–</td>';var q=mx?v/mx:0;
+  return'<td style="background:rgb('+Math.round(255-55*q)+','+Math.round(255-239*q)+','+Math.round(255-209*q)+');color:'+(q>.55?'#fff':'var(--tx)')+'" title="'+DN[w]+' '+HRS[h]+':00 · '+f(v,ig?0:1)+' '+u+'">'+f(v,ig?0:1)+'</td>'}).join('')+'</tr>'}).join('')+
+ '</tbody></table></div><div class="mxl"><span>0</span><i class="scale"></i><span>'+f(mx,ig?0:1)+' '+u+'</span></div></div>'}
+function rctl(){var v=$('#rp').value,L=plabels(RT=='a'?'d':RG),idx=L.map(function(_,i){return i}).reverse();if(RT=='t'&&RG=='m')idx=[5];
+ $('#rp').innerHTML=idx.map(function(i){return'<option value="'+i+'">'+L[i]+'</option>'}).join('');if(idx.indexOf(+v)>-1)$('#rp').value=v;
+ var cu=$('#ru').value||lastU;{$('#ru').innerHTML=W.map(function(w){return'<optgroup label="'+wn(w)+'">'+wu(w).map(function(x){return'<option value="'+x.id+'">'+disp(x.id)+'</option>'}).join('')+'</optgroup>'}).join('');$('#ru').value=B[cu]?cu:lastU}
+ $('#ru').hidden=RT=='s'||RT=='a';$('#rs').hidden=RT!='s'&&RT!='a';$('#rp').hidden=RT=='u';$('#rr').hidden=RT!='a';$('#rg').style.display=RT=='a'?'none':'';$('#rd').textContent=RD[RT]+(RT=='u'&&RG!='m'?' Daily and weekly figures cover December 2026 to date.':'')}
+function reports(){var g=RG,v=+$('#rp').value,L=plabels(RT=='a'?'d':g),hd,rows,ft,kp,u=B[$('#ru').value]||B[lastU];
+ if(RT=='s'){var sc=$('#rs').value,rr=(sc?wu(sc):U).map(function(x){var r=rng(x,g,v),b=billInfo(x,g,v);return{u:x,s:r.s,e:r.s+r.us,us:r.us,rate:b.rate,amt:b.amt}}),tot=r1(sum(rr.map(function(r){return r.us}))),totB=r2(sum(rr.map(function(r){return r.amt}))),top=rr.slice().sort(function(a,b){return b.us-a.us})[0];
+  kp=[kpi('Total energy used',f(tot),'kWh',L[v]),kpi('Total bill',f(totB,2),'LKR',L[v]),kpi('Parking slots with usage',rr.filter(function(r){return r.us>0}).length,'of '+rr.length,sc?wn(sc):'All wings'),kpi('Highest user',f(top.us,1),'kWh',disp(top.u.id)+(top.u.res?' · '+top.u.res:''))];
+  hd=['Parking slot','Wing','Resident','Start (kWh)','End (kWh)','Usage (kWh)','Rate (LKR/kWh)','Bill (LKR)'];rows=rr.map(function(r){return[disp(r.u.id),wn(r.u.w),r.u.res||'Unassigned',r1(r.s),r1(r.e),r1(r.us),r.rate,r.amt]});ft=['Total','','','','',tot,'',totB]}
+ else if(RT=='u'){var rs=L.map(function(_,i){var r=rng(u,g,i),b=billInfo(u,g,i);return{s:r.s,e:r.s+r.us,us:r.us,rate:b.rate,amt:b.amt}}),tot2=r1(sum(rs.map(function(r){return r.us}))),totB2=r2(sum(rs.map(function(r){return r.amt}))),hi=0;rs.forEach(function(r,i){if(r.us>rs[hi].us)hi=i});
+  kp=[kpi('Total energy used',f(tot2,1),'kWh',g=='m'?'July to December 2026':'1–16 December 2026'),kpi('Total bill',f(totB2,2),'LKR',disp(u.id)+' · '+(u.res||'Unassigned')),kpi('Highest '+{m:'month',w:'week',d:'day'}[g],f(rs[hi].us,1),'kWh',L[hi]),kpi('Average per '+{m:'month',w:'week',d:'day'}[g],f(tot2/rs.length,1),'kWh',f(totB2/rs.length,2)+' LKR avg')];
+  hd=['Period','Start (kWh)','End (kWh)','Usage (kWh)','Rate (LKR/kWh)','Bill (LKR)'];rows=rs.map(function(r,i){return[L[i],r1(r.s),r1(r.e),r1(r.us),r.rate,r.amt]});ft=['Total','','',tot2,'',totB2];
+  $('#rc').innerHTML='<h2>Usage by '+{m:'month',w:'week',d:'day'}[g]+'</h2><p class="sub">'+disp(u.id)+' · '+wn(u.w)+'</p>'+chart(series([u],g))}
+ else if(RT=='t'){var a=g=='m'?[0,D]:span(g,v),ss=sess(u).filter(function(x){return x.d-1>=a[0]&&x.d-1<a[1]}),te=r1(sum(ss.map(function(x){return x.e}))),tb=r2(sum(ss.map(function(x){return r2(x.e*rateOn(decDate(x.d-1)))}))),lg=ss.slice().sort(function(a,b){return b.dur-a.dur})[0];
+  kp=[kpi('Charging sessions',ss.length,'',L[v]),kpi('Energy delivered',f(te,1),'kWh',disp(u.id)+' · '+(u.res||'Unassigned')),kpi('Total bill',f(tb,2),'LKR',L[v]),kpi('Longest session',lg?dtx(lg.dur):'–','',lg?pad(lg.d)+' Dec, from '+hm(lg.st):'No sessions')];
+  hd=['Date','Switched on','Switched off','Duration','Energy (kWh)','Average power (kW)','Rate (LKR/kWh)','Bill (LKR)'];
+  rows=ss.map(function(x){var en=x.st+x.dur,rt=rateOn(decDate(x.d-1));return[pad(x.d)+' Dec',hm(x.st),x.on?'In progress':hm(en)+(en>=24?' (+1 day)':''),dtx(x.dur),r1(x.e),x.av,rt,r2(x.e*rt)]});ft=['Total','','',dtx(sum(ss.map(function(x){return x.dur}))),te,'','',tb]}
+else{var sc2=$('#rs').value,l2=sc2?wu(sc2):U,H=hourly(l2,sc2||'all'),dn=v+1,lim=dn==D?15:24,nv=[],pk=0,i,dr=rateOn(decDate(dn-1));
+  for(i=0;i<24;i++)nv.push(i<lim?H.n[dn][i]:null);nv.forEach(function(x,i){if(x!=null&&x>nv[pk])pk=i});
+  var kv=r1(sum(H.k[dn].slice(0,lim))),kb=r2(kv*dr),used=l2.filter(function(u){return sess(u).some(function(x){return x.d==dn})}).length,rg2=[[1,16],[1,7],[8,14],[15,16]][+$('#rr').value||0],rt=$('#rr').selectedOptions[0].text,M1=matrix(H.n,rg2,1),M2=matrix(H.k,rg2);
+  kp=[kpi('Peak slots charging',nv[pk],'slots','at '+HRS[pk]+':00 · '+L[v]),kpi('Energy used',f(kv,1),'kWh',L[v]),kpi('Total bill',f(kb,2),'LKR','Rate: '+f(dr,2)+' LKR/kWh'),kpi('Slots used that day',used,'of '+l2.length,sc2?wn(sc2):'All wings')];
+  var ev=nv.map(function(x,i){return x==null?null:r1(H.k[dn][i])}),nt=dn==D?'Up to 14:30':'Full day';
+  $('#rc').innerHTML='<h2>Parking slots charging by hour</h2><p class="sub">Parking slots charging in each hour of '+L[v]+' 2026</p>'+chart({labels:HRS,vals:nv,cur:-1,u:'slots',t:'Hourly',peak:1,int:1,sfx:':00',note:nt})+'<h2 style="margin-top:24px;padding-top:18px;border-top:1px solid var(--line)">Energy used by hour</h2><p class="sub">kWh delivered in each hour of '+L[v]+' 2026</p>'+chart({labels:HRS,vals:ev,cur:-1,u:'kWh',t:'Hourly energy',peak:1,sfx:':00',note:nt});
+  $('#rm').innerHTML=mcard('Parking slots charging','Average number of parking slots charging in each hour, rounded to whole slots, by weekday · '+rt,M1,'slots',1)+mcard('Energy used','Average kWh used in each hour, by weekday · '+rt,M2,'kWh');
+  hd=['Hour','Parking slots charging','Energy (kWh)','Bill (LKR)'];rows=nv.map(function(x,i){var ek=x==null?'':r1(H.k[dn][i]);return[HRS[i]+':00',x==null?'':x,ek,x==null?'':r2(ek*dr)]});ft=['Total','',kv,kb];
+  var mr=function(M){return M.map(function(r,w){return[DN[w]].concat(r.map(function(x){return x==null?'':r1(x)}))})};
+  reports.aoaA=[['Hourly usage',L[v]+' 2026']].concat([hd],rows,[ft,[],['Parking slots charging, average per hour by weekday ('+rt+')'],['Weekday'].concat(HRS)],mr(M1),[[],['Energy used in kWh, average per hour by weekday ('+rt+')'],['Weekday'].concat(HRS)],mr(M2))}
+ $('#rc').hidden=RT!='u'&&RT!='a';$('#rtb').hidden=RT=='a';if(RT!='a')$('#rm').innerHTML='';$('#rk').innerHTML=kp.join('');var N=NUM[RT],last=hd.length-1;
+ $('#rh').innerHTML='<tr>'+hd.map(function(h,i){return'<th'+(N[i]?' class="r"':'')+'>'+h}).join('')+'</tr>';
+ var cell=function(c,i,t){return'<'+t+(N[i]?' class="r num"':'')+'>'+(typeof c=='number'?f(c,N[i]==2?2:N[i]==1?1:0):c)+'</'+t+'>'};
+ $('#rb').innerHTML=rows.map(function(r){return'<tr>'+r.map(function(c,i){return cell(c,i,'td')}).join('')+'</tr>'}).join('')||'<tr><td colspan="'+hd.length+'">No charging sessions in this period. Pick another period or parking slot.</tr>';
+ $('#rf').innerHTML=rows.length?'<tr>'+ft.map(function(c,i){return cell(c,i,'td')}).join('')+'</tr>':'';
+ reports.aoa=[hd].concat(rows,rows.length?[ft]:[]);if(RT=='a')reports.aoa=reports.aoaA;reports.csv=reports.aoa.map(function(r){return r.join(',')}).join('\n')}
+var pre=null,UQ='',UF='',US='',eAcc=null,fApts=[];
+function grp(list,fn){return W.map(function(w){var l=list.filter(function(x){return x.w==w});return l.length?'<optgroup label="'+wn(w)+'">'+l.map(fn).join('')+'</optgroup>':''}).join('')}
+function ccount(){var c={};K.forEach(function(x){if(x.pu){var k=x.w+'|'+x.apt;c[k]=(c[k]||0)+1}});return c}
+function assign(){var mk=K.filter(function(x){return x.pu}),cnt=ccount(),cov=Object.keys(cnt).length,multi=Object.keys(cnt).filter(function(k){return cnt[k]>1}).length,cs=$('#as').value,cx=$('#ax').value,sel=pre||cs;
+ $('#akp').innerHTML=kpi('Metered parking slots',mk.length,'of '+K.length,'All assigned to apartments')+kpi('Apartments with metered slots',cov,'of 300','1 or more metered slots')+kpi('Apartments without metered slots',300-cov,'apartments','No metered parking slot')+kpi('Apartments with several',multi,'metered slots','More than one metered slot');
+ $('#as').innerHTML=grp(mk,function(x){return'<option value="'+x.id+'">'+x.label+' · apartment '+x.apt+'</option>'});
+ if(sel&&KB[sel]&&KB[sel].pu)$('#as').value=sel;var sw=KB[$('#as').value].w;
+ $('#ax').innerHTML=APT[sw].map(function(a){var n=cnt[sw+'|'+a]||0,ac=ACA[sw+'|'+a];return'<option value="'+a+'">'+a+' · '+(ac?ac.name:'no resident account')+(n?' · has '+n+' metered slot'+(n>1?'s':''):'')+'</option>'}).join('');
+ if(cx&&$('#ax').querySelector('option[value="'+cx+'"]'))$('#ax').value=cx;
+ $('#af2').innerHTML='<button data-f="" class="'+(AF==''?'on':'')+'">All wings</button>'+W.map(function(w){return'<button data-f="'+w+'" class="'+(AF==w?'on':'')+'">'+wn(w)+'</button>'}).join('');
+ var l=mk.filter(function(x){var a=ACA[x.w+'|'+x.apt];if(AF&&x.w!=AF)return false;
+  return(x.label+wn(x.w)+x.apt+(a?a.name:'')).toLowerCase().indexOf(AQ)>-1});
+ $('#at').innerHTML=l.map(function(x){var u=B[x.id],a=ACA[x.w+'|'+x.apt],b='<button class="btn ghost sm" data-';
+  return'<tr><td><b class="num">'+x.label+'</b><br><small style="color:var(--mu)">'+wn(x.w)+'</small><td class="num">'+x.apt+'<td>'+(a?a.name:'<span class="hl">No resident account</span>')+'<td><span class="chip '+u.st+'">'+SL[u.st]+'</span>'+
+  '<td style="text-align:right;white-space:normal">'+b+'as="'+x.id+'">Change</button></tr>'}).join('')||'<tr><td colspan="5">No metered parking slots match.</tr>';
+ $('#ac2').textContent='Showing '+l.length+' of '+mk.length+' metered parking slots'}
+function aptOpts(w,sel){var o=APT[w].filter(function(a){var ow=ACA[w+'|'+a],inF=fApts.some(function(x){return x.w==w&&x.apt==a});return(!inF&&(!ow||(eAcc&&ow.id==eAcc)))||a==sel}).map(function(a){return'<option value="'+a+'"'+(a==sel?' selected':'')+'>'+a+'</option>'}).join('');return o||'<option value="">Every apartment has an account</option>'}
+function renderFApts(){$('#urapts').innerHTML=fApts.map(function(x,i){return'<span class="achip num">'+x.apt+' · '+wn(x.w)+'<button type="button" data-ar="'+i+'" aria-label="Remove '+x.apt+'">×</button></span>'}).join('')||'<small style="color:var(--mu)">No apartments selected yet. Pick one above and click Add.</small>';$('#ura').innerHTML=aptOpts($('#urw').value)}
+function urTable(){var l=AC.filter(function(c){return(!UF||c.apts.some(function(x){return x.w==UF}))&&(!US||(US=='on')==c.on)&&(c.name+c.email+c.apts.map(function(x){return x.apt}).join(' ')).toLowerCase().indexOf(UQ)>-1});
+ $('#urt').innerHTML=l.map(function(c){var cp=K.filter(function(k){return c.apts.some(function(x){return x.w==k.w&&x.apt==k.apt})}).map(function(k){return k.label});
+  return'<tr><td><b>'+c.name+'</b><br><small style="color:var(--mu)">'+c.email+'</small><td class="num" style="white-space:normal">'+c.apts.map(function(x){return x.apt+' <small style="color:var(--mu);font-family:inherit">('+wn(x.w)+')</small>'}).join('<br>')+'<td class="num" style="white-space:normal">'+(cp.length?cp.join(', '):'–')+'<td><span class="chip '+(c.on?'charging':'idle')+'">'+(c.on?'Active':'Disabled')+'</span><td style="text-align:right"><button class="btn ghost sm" data-ae="'+c.id+'">Edit</button> <button class="btn ghost sm" data-at="'+c.id+'">'+(c.on?'Disable':'Enable')+'</button></tr>'}).join('')||'<tr><td colspan="5">No accounts match.</tr>';
+ $('#urcnt').textContent='Showing '+l.length+' of '+AC.length+' accounts'}
+function residents(){var act=AC.filter(function(c){return c.on}).length,cov=Object.keys(ACA).length,ed=eAcc&&AB[eAcc],ws=ed&&ed.apts[0]?ed.apts[0].w:($('#urw').value||W[0]);
+ $('#urk').innerHTML=kpi('Apartments',300,'','5 wings · 10 floors · 6 per floor')+kpi('With a resident account',cov,'of 300',AC.length+' resident accounts')+kpi('Active accounts',act,'of '+AC.length,(AC.length-act)+' disabled')+kpi('Without an account',300-cov,'apartments',300-cov?'Add one using the form':'All covered',300-cov?'o':'g');
+ $('#urw').innerHTML=W.map(function(w){return'<option value="'+w+'"'+(w==ws?' selected':'')+'>'+wn(w)+'</option>'}).join('');
+ if(ed){$('#urn').value=ed.name;$('#ure').value=ed.email;fApts=ed.apts.map(function(x){return{w:x.w,apt:x.apt}})}
+ renderFApts();
+ $('#urft').textContent=ed?'Edit account':'Add a resident account';$('#urb').textContent=ed?'Save changes':'Add account';$('#urc').hidden=!ed;
+ urTable()}
+function settings(){sortT();var cur=rateOn('2026-12-16'),act=TARIFF.filter(function(t){return t.from<='2026-12-16'}).slice(-1)[0],lat=TARIFF[TARIFF.length-1];
+ $('#skp').innerHTML=kpi('Current tariff',f(cur,2),'LKR/kWh','Active from '+act.from)+kpi('Tariff changes',TARIFF.length,'rates','Tracked in history')+kpi('Latest effective date',lat.from,'',f(lat.rate,2)+' LKR/kWh');
+ $('#tt').innerHTML=TARIFF.slice().reverse().map(function(t){var st=t==act?['charging','Current']:t.from>'2026-12-16'?['idle','Scheduled']:['idle','Past'];
+  return'<tr><td class="num">'+t.from+'<td class="num"><b>'+f(t.rate,2)+'</b><td>'+(t.note||'–')+'<td><span class="chip '+st[0]+'">'+st[1]+'</span><td style="text-align:right">'+(TARIFF.length>1?'<button class="btn ghost sm" data-td="'+t.id+'">Remove</button>':'')+'</tr>'}).join('')}
+function route(){var h=location.hash.slice(1).split('/'),r=P[h[0]]?h[0]:'overview',a=h[1],t=P[r],cr='',ti=t[0];
+ if(r=='wing'){a=W.indexOf(a)>-1?a:lastW;lastW=a;ti=wn(a);cr='<a href="#overview">Overview</a> / <b>'+wn(a)+'</b>'}
+ if(r=='unit'){a=B[a]?a:lastU;lastU=a;ti='Parking slot '+disp(a);cr='<a href="#overview">Overview</a> / <a href="#wing/'+B[a].w+'">'+wn(B[a].w)+'</a> / <b>'+disp(a)+'</b>'}
+ document.querySelectorAll('.view').forEach(function(v){v.classList.toggle('on',v.id=='v-'+r)});
+ $('#links').innerHTML=NAV.map(function(n){return'<a href="'+n[2]()+'"'+(n[0]==r?' class="on" aria-current="page"':'')+'>'+ico(P[n[0]][2])+'<span>'+n[1]+'</span></a>'}).join('');
+ $('#ht').innerHTML=ti+(r=='wing'?'<span class="badge">Active</span>':r=='unit'?'<span class="badge">'+SL[B[a].st]+'</span>':'');$('#hs').textContent=t[1];$('#hic').innerHTML=ico(t[2]);
+ $('#crumb').innerHTML=cr;$('#crumb').className='crumb'+(cr?' on':'');
+ $('#sysv').textContent=U.length+' metered slots';
+ ({overview:overview,wing:function(){wing(a)},unit:function(){unit(a)},reports:function(){rctl();reports()},residents:residents,assign:assign,settings:settings})[r]();
+ $('#nav').classList.remove('open');$('#bd').classList.remove('open')}
+$('#rs').innerHTML='<option value="">All wings</option>'+W.map(function(w){return'<option value="'+w+'">'+wn(w)+'</option>'}).join('');
+$('#rr').innerHTML=['December to date (1–16 Dec)','1–7 Dec','8–14 Dec','15–16 Dec'].map(function(x,i){return'<option value="'+i+'">'+x+'</option>'}).join('');
+window.addEventListener('hashchange',function(){scrollTo(0,0);route()});
+document.addEventListener('click',function(e){var c=function(s){return e.target.closest(s)},x;
+ if(x=c('[data-u]')){location.hash='#unit/'+x.dataset.u;return}
+ if(x=c('.seg[data-for] [data-m]')){mode[x.parentNode.dataset.for]=x.dataset.m;x.parentNode.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b==x)});route();return}
+ if(x=c('#rg [data-g],#rt [data-t]')){if(x.dataset.g)RG=x.dataset.g;else RT=x.dataset.t;x.parentNode.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b==x)});rctl();reports();return}
+ if(x=c('#af2 [data-f]')){AF=x.dataset.f;document.querySelectorAll('#af2 button').forEach(function(b){b.classList.toggle('on',b==x)});assign();return}
+ if(x=c('[data-as]')){pre=x.dataset.as;assign();var k=KB[pre];if(k.apt)$('#ax').value=k.apt;$('#af').scrollIntoView({block:'center'});$('#ax').focus();return}
+ if(x=c('[data-ae]')){eAcc=x.dataset.ae;residents();$('#urn').focus();return}
+ if(x=c('[data-ar]')){fApts.splice(+x.dataset.ar,1);renderFApts();return}
+ if(x=c('[data-at]')){var ac3=AB[x.dataset.at],hl=K.filter(function(k){return ac3.apts.some(function(a){return a.w==k.w&&a.apt==k.apt})}).length;ac3.on=!ac3.on;toast(ac3.name+(ac3.on?' enabled':' disabled')+(!ac3.on&&hl?' · still has '+hl+' parking slot'+(hl>1?'s':''):''));urTable();return}
+ if(x=c('#urs [data-s]')){US=x.dataset.s;document.querySelectorAll('#urs button').forEach(function(b){b.classList.toggle('on',b==x)});urTable();return}
+ if(x=c('[data-td]')){if(TARIFF.length<2)return;TARIFF=TARIFF.filter(function(t){return t.id!=x.dataset.td});toast('Tariff entry removed');settings();return}
+ if(c('#urc')){eAcc=null;fApts=[];$('#urn').value='';$('#ure').value='';residents()}});
+$('#tf').addEventListener('submit',function(e){e.preventDefault();var rt=parseFloat($('#tr').value),dt=$('#td').value,nt=$('#tn').value.trim();
+ if(!(rt>0)){toast('Enter a valid tariff rate');return}
+ if(!dt){toast('Select an effective date');return}
+ var ex=TARIFF.filter(function(t){return t.from==dt})[0];
+ if(ex){ex.rate=r2(rt);ex.note=nt;toast('Updated tariff for '+dt+' to '+f(rt,2)+' LKR/kWh')}
+ else{TARIFF.push({id:'T'+(Date.now()%1e6),from:dt,rate:r2(rt),note:nt});toast('Added tariff '+f(rt,2)+' LKR/kWh from '+dt)}
+ $('#tr').value='';$('#tn').value='';settings()});
+$('#af').addEventListener('submit',function(e){e.preventDefault();var sk=KB[$('#as').value],a=$('#ax').value;if(!sk||!a)return;
+ if(sk.apt==a){toast(sk.label+' is already assigned to apartment '+a);return}
+ var prev=sk.apt,u=B[sk.id];sk.apt=a;if(u)sync(u);toast(sk.label+(prev?' moved from apartment '+prev+' to '+a:' assigned to apartment '+a));pre=null;route()});
+$('#as').addEventListener('change',function(){pre=this.value;assign()});
+$('#uradd').addEventListener('click',function(){var w=$('#urw').value,ap=$('#ura').value;if(!ap){toast('Every apartment in this wing already has an account');return}if(!fApts.some(function(x){return x.w==w&&x.apt==ap}))fApts.push({w:w,apt:ap});renderFApts()});
+$('#urf').addEventListener('submit',function(e){e.preventDefault();var n=$('#urn').value.trim(),m=$('#ure').value.trim();
+ if(!n||m.indexOf('@')<1){toast('Enter the resident’s name and a valid email');return}
+ if(!fApts.length){toast('Add at least one apartment for this resident');return}
+ if(eAcc){var a=AB[eAcc];a.name=n;a.email=m;a.apts.forEach(function(x){delete ACA[x.w+'|'+x.apt]});a.apts=fApts.slice();a.apts.forEach(function(x){ACA[x.w+'|'+x.apt]=a});toast('Account updated for '+n)}
+ else{var a2={id:'A'+(AC.length+1),name:n,email:m,apts:fApts.slice(),on:true};AC.push(a2);AB[a2.id]=a2;a2.apts.forEach(function(x){ACA[x.w+'|'+x.apt]=a2});toast('Account added for '+n+' ('+a2.apts.length+' apartment'+(a2.apts.length>1?'s':'')+')')}
+ U.forEach(sync);eAcc=null;fApts=[];$('#urn').value='';$('#ure').value='';route()});
+$('#urw').addEventListener('change',function(){$('#ura').innerHTML=aptOpts(this.value)});
+$('#urw2').innerHTML+=W.map(function(w){return'<option value="'+w+'">'+wn(w)+'</option>'}).join('');
+$('#urw2').addEventListener('change',function(){UF=this.value;urTable()});
+$('#urq').addEventListener('input',function(){UQ=this.value.toLowerCase();urTable()});
+$('#aq').addEventListener('input',function(){AQ=this.value.toLowerCase();assign()});
+$('#usel').addEventListener('change',function(){location.hash='#unit/'+this.value});
+['#rs','#rp','#ru','#rr'].forEach(function(s){$(s).addEventListener('change',reports)});
+$('#rexp').onclick=function(){copy(reports.csv,'CSV copied to clipboard')};
+$('#rxl').onclick=async function(){
+ if(!window.XLSX){toast('Excel export could not load. Try Copy as CSV.');return}
+ var dl=window.claude&&await window.claude.use('downloads');
+ if(!dl){toast('Saving files is not available in this view. Use Copy as CSV.');return}
+ var nm={s:'Summary',u:'Parking slot',t:'Usage sessions',a:'Hourly usage'}[RT],ws=XLSX.utils.aoa_to_sheet(reports.aoa),wb=XLSX.utils.book_new();
+ ws['!cols']=reports.aoa[0].map(function(){return{wch:20}});XLSX.utils.book_append_sheet(wb,ws,nm);
+ try{await dl.save({filename:'trillium-ev-'+nm.toLowerCase().replace(' ','-')+(RT=='s'||RT=='a'?'':'-'+$('#ru').value)+'.xlsx',data:XLSX.write(wb,{bookType:'xlsx',type:'array'})});toast('Excel report ready')}
+ catch(e){if(!e||e.code!='declined')toast('Could not save the file. Try Copy as CSV.')}};
+$('#uexp').onclick=function(){var u=B[lastU];copy('Parking slot,'+disp(u.id)+'\nResident,'+(u.res||'Unassigned')+'\nUsage this month kWh,'+f(u.mo,1)+'\nUsage today kWh,'+f(u.day,1),'Report copied to clipboard')};
+$('#burger').onclick=function(){$('#nav').classList.add('open');$('#bd').classList.add('open')};
+$('#bd').onclick=function(){$('#nav').classList.remove('open');$('#bd').classList.remove('open')};
+route();
+})();
+</script></body></html>
